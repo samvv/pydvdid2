@@ -2,34 +2,32 @@
 """
 
 
-from __future__ import absolute_import
-from __future__ import unicode_literals
 from datetime import datetime
+from typing import TYPE_CHECKING, Any, Iterable
 from dateutil.tz import tzoffset
 from io import BytesIO
-from os import listdir
-from os.path import (
-    basename, getctime, getsize, isdir, isfile, join
-)
+from os.path import basename, join
 from struct import pack_into
-import pycdlib
+from pycdlib import PyCdlib as Dvd
+
+from pydvdid2.crc64result import Crc64Result
 from .crc64calculator import _Crc64Calculator
 from .exceptions import (
-    FileContentReadException, FileTimeOutOfRangeException, PathDoesNotExistException
+    FileContentReadException,
+    PathDoesNotExistException
 )
 
 
-def compute(dvd_path):
+
+def compute(dvd_path: str) -> Crc64Result:
     """Computes a Windows API IDvdInfo2::GetDiscID-compatible 64-bit Cyclic Redundancy Check
        checksum from the DVD .vob, .ifo and .bup files found in the supplied DVD path.
     """
 
-    dvd = pycdlib.PyCdlib()
+    dvd = Dvd()
 
-    try:
-        dvd.open(dvd_path)
-    except:
-        raise FileContentReadException(dvd_path)
+    # Propagate potential exceptions to the end-user
+    dvd.open(dvd_path)
 
     _check_video_ts_path_exists(dvd)
 
@@ -49,16 +47,16 @@ def compute(dvd_path):
     return calculator.crc64
 
 
-def _check_video_ts_path_exists(dvd):
+def _check_video_ts_path_exists(dvd: Dvd):
     """Raises an exception if the specified DVD path does not contain a VIDEO_TS folder.
     """
 
-    files = dvd.list_children(iso_path="/VIDEO_TS")
+    files = list(dvd.list_children(iso_path="/VIDEO_TS"))
     if not files:
         raise PathDoesNotExistException("/VIDEO_TS")
 
 
-def _get_video_ts_files(dvd):
+def _get_video_ts_files(dvd: Dvd) -> Iterable[Any]:
     """Returns a sorted list of paths for files contained in the VIDEO_TS folder of the specified
        DVD path.
     """
@@ -77,7 +75,7 @@ def _get_video_ts_files(dvd):
         yield vob, file_path
 
 
-def _get_file_creation_time(vob):
+def _get_file_creation_time(vob) -> bytearray:
     """Returns the creation time of the file at the specified file path in Microsoft FILETIME
        structure format (https://msdn.microsoft.com/en-us/library/windows/desktop/ms724284.aspx),
        formatted as a 8-byte unsigned integer bytearray.
@@ -93,7 +91,7 @@ def _get_file_creation_time(vob):
 
     epoch_offset = dt - datetime(1601, 1, 1, tzinfo=tzoffset(None, 0))
 
-    secs_from_epoch = _convert_timedelta_to_seconds(epoch_offset)
+    secs_from_epoch = epoch_offset.total_seconds()
 
     creation_time_filetime = int(secs_from_epoch * (10 ** 7))
 
@@ -103,17 +101,7 @@ def _get_file_creation_time(vob):
     return file_creation_time
 
 
-def _convert_timedelta_to_seconds(timedelta):
-    """Returns the total seconds calculated from the supplied timedelta.
-
-       (Function provided to enable running on Python 2.6 which lacks timedelta.total_seconds()).
-    """
-
-    days_in_seconds = timedelta.days * 24 * 3600
-    return int((timedelta.microseconds + (timedelta.seconds + days_in_seconds) * 10 ** 6) / 10 ** 6)
-
-
-def _get_file_size(vob):
+def _get_file_size(vob) -> bytearray:
     """Returns the size of the file at the specified file path, formatted as a 4-byte unsigned
        integer bytearray.
     """
@@ -126,7 +114,7 @@ def _get_file_size(vob):
     return file_size
 
 
-def _get_file_name(vob):
+def _get_file_name(vob) -> bytearray:
     """Returns the name of the file at the specified file path, formatted as a UTF-8 bytearray
        terminated with a null character.
     """
@@ -139,9 +127,9 @@ def _get_file_name(vob):
     return utf8_file_name
 
 
-def _get_first_64k_content(dvd, vob):
+def _get_first_64k_content(dvd: Dvd, vob) -> bytes:
     """Returns the first 65536 (or the file size, whichever is smaller) bytes of the file at the
-       specified file path, as a bytearray.
+       specified file path.
     """
 
     read_size = min(vob.get_data_length(), 0x10000)
@@ -158,6 +146,6 @@ def _get_first_64k_content(dvd, vob):
     content = f.read(read_size)
 
     if content is None or len(content) < read_size:
-        raise FileContentReadException(read_size, content)
+        raise FileContentReadException(read_size, len(content))
 
     return content

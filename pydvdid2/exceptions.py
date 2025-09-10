@@ -2,7 +2,7 @@
 """
 
 
-from __future__ import unicode_literals
+from typing import Self
 
 
 class PydvdidException(Exception):
@@ -11,7 +11,7 @@ class PydvdidException(Exception):
        exception that originates from the package.
     """
 
-    def __new__(cls, *args, **kwargs):
+    def __new__(cls, *args, **kwargs) -> Self:
         if cls is PydvdidException:
             raise TypeError("PydvdidException may not be directly instantiated.")
 
@@ -23,13 +23,13 @@ class FileContentReadException(PydvdidException):
        successfully read.
     """
 
-    def __init__(self, expected_size, actual_size):
+    def __init__(self, expected_size: int | None, actual_size: int | None) -> None:
         if actual_size is None:
             template = "No bytes are available."
         else:
             template = "{0} bytes were expected, {1} were read."
 
-        super(FileContentReadException, self).__init__(template.format(expected_size, actual_size))
+        super().__init__(template.format(expected_size, actual_size))
 
 
 class FileTimeOutOfRangeException(PydvdidException):
@@ -38,15 +38,15 @@ class FileTimeOutOfRangeException(PydvdidException):
        9999-12-31 23:59:59).
     """
 
-    def __init__(self, file_time):
+    def __init__(self, file_time) -> None:
         template = "File Time '{0}' is outside of the allowable range."
-        super(FileTimeOutOfRangeException, self).__init__(template.format(file_time))
+        super().__init__(template.format(file_time))
 
 
 class PathDoesNotExistException(PydvdidException):
     """Implements a class that represents the exception raised when a path does not exist.
     """
 
-    def __init__(self, path):
+    def __init__(self, path: str) -> None:
         template = "Path '{0}' does not exist."
-        super(PathDoesNotExistException, self).__init__(template.format(path))
+        super().__init__(template.format(path))

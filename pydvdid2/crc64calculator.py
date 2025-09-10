@@ -2,31 +2,30 @@
 """
 
 
-from __future__ import absolute_import
 from .crc64result import Crc64Result
 
 
-class _Crc64Calculator(object):
+class _Crc64Calculator:
     """Implements a class that calculates a 64-bit Cyclic Redundancy Check checksum.
 
        Class initialiser requires a polynomial to seed the construction of a lookup table and an
        optional initial XOR value.
     """
 
-    def __init__(self, polynomial, initial_xor=0xffffffffffffffff):
+    def __init__(self, polynomial: int, initial_xor=0xffffffffffffffff) -> None:
         self._construct_lookup_table(polynomial)
         self._crc64 = initial_xor
 
 
     @property
-    def crc64(self):
+    def crc64(self) -> Crc64Result:
         """Returns the current CRC-64.
         """
 
         return Crc64Result(self._crc64)
 
 
-    def update(self, content):
+    def update(self, content: bytes | bytearray) -> None:
         """Enumerates the bytes of the supplied bytearray and updates the CRC-64.
            No return value.
         """
@@ -35,7 +34,7 @@ class _Crc64Calculator(object):
             self._crc64 = (self._crc64 >> 8) ^ self._lookup_table[(self._crc64 & 0xff) ^ byte]
 
 
-    def _construct_lookup_table(self, polynomial):
+    def _construct_lookup_table(self, polynomial: int) -> None:
         """Precomputes a CRC-64 lookup table seeded from the supplied polynomial.
            No return value.
         """
