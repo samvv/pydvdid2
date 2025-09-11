@@ -2,7 +2,7 @@ pydvdid2
 ========
 
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/pydvdid2?style=for-the-badge)](https://pypi.org/project/pydvdid2)
-[![PyPI - Downloads](https://img.shields.io/pypi/dw/pydvdid2)](https://pypi.org/project/pydvdid2)
+[![PyPI - Downloads](https://img.shields.io/pypi/dw/pydvdid2?style=for-the-badge)](https://pypi.org/project/pydvdid2)
 
 ## Overview
 
