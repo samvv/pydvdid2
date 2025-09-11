@@ -18,7 +18,6 @@ from .exceptions import (
 )
 
 
-
 def compute(dvd_path: str) -> Crc64Result:
     """Computes a Windows API IDvdInfo2::GetDiscID-compatible 64-bit Cyclic Redundancy Check
        checksum from the DVD .vob, .ifo and .bup files found in the supplied DVD path.
@@ -40,9 +39,11 @@ def compute(dvd_path: str) -> Crc64Result:
         calculator.update(_get_file_creation_time(vob))
         calculator.update(_get_file_size(vob))
         calculator.update(_get_file_name(file_path))
-    for vob, file_path in _get_video_ts_files(dvd):
-        if basename(file_path) in ["VIDEO_TS.IFO", "VTS_01_0.IFO"]:
-            calculator.update(_get_first_64k_content(dvd, vob))
+
+    vob = dvd.get_record(iso_path="/VIDEO_TS/VIDEO_TS.IFO")
+    calculator.update(_get_first_64k_content(dvd, vob))
+    vob = dvd.get_record(iso_path="/VIDEO_TS/VTS_01_0.IFO")
+    calculator.update(_get_first_64k_content(dvd, vob))
 
     return calculator.crc64
 
