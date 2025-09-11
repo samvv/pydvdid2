@@ -49,7 +49,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["check-manifest", "pylint"]
-test = ["coverage", "mock"]
+test = ["coverage", "pytest"]
 
 [project.urls]
 "Homepage" = "https://github.com/samvv/pydvdid2"
